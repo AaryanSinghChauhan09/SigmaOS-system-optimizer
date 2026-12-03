@@ -3,7 +3,7 @@ name = "SigmaOS-system-optimizer"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "System Optimizer for SigmaOS inspired by Arch Linux"
+description = "System Optimizer for SigmaOS SigmaOS-native component"
 upstream = []
 
 [contract]

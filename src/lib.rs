@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-system-optimizer: arch system optimizer component model.
 //!
 //! Real implementation: optimizers, events, validation, deterministic storage.
