@@ -54,6 +54,12 @@ impl MemoryOptimization {
     }
 }
 
+impl Default for MemoryOptimization {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl OptimizationStrategy for MemoryOptimization {
     fn apply(&mut self) -> Result<OptimizationResult, OptimizationError> {
         let _start_memory = Self::get_memory_usage_mb();
@@ -125,6 +131,12 @@ impl CpuOptimization {
     }
 }
 
+impl Default for CpuOptimization {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl OptimizationStrategy for CpuOptimization {
     fn apply(&mut self) -> Result<OptimizationResult, OptimizationError> {
         let _start_cpu = Self::get_cpu_usage_percent();
@@ -185,6 +197,12 @@ impl IoOptimization {
     }
 }
 
+impl Default for IoOptimization {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl OptimizationStrategy for IoOptimization {
     fn apply(&mut self) -> Result<OptimizationResult, OptimizationError> {
         // Simulate I/O optimization
@@ -231,6 +249,12 @@ impl NetworkOptimization {
             enable_tcp_fast_open: true,
             optimize_mtu: true,
         }
+    }
+}
+
+impl Default for NetworkOptimization {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
