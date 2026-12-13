@@ -20,6 +20,10 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
+pub mod apply;
+pub mod json;
+pub mod state;
+
 fn sysctl_bin() -> String {
     std::env::var("SIGMAOS_SYSCTL").unwrap_or_else(|_| "sysctl".into())
 }
@@ -35,6 +39,8 @@ pub struct Tuning {
     /// suggested value when out of range
     pub suggest: i64,
     pub unit: &'static str,
+    /// whether this tunable has security implications
+    pub security_relevant: bool,
 }
 
 /// Built-in tuning table (generic Linux server/desktop guidance).
@@ -46,6 +52,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(60),
         suggest: 10,
         unit: "",
+        security_relevant: false,
     },
     Tuning {
         key: "vm.vfs_cache_pressure",
@@ -54,6 +61,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(200),
         suggest: 100,
         unit: "",
+        security_relevant: false,
     },
     Tuning {
         key: "vm.overcommit_memory",
@@ -62,6 +70,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(2),
         suggest: 0,
         unit: "",
+        security_relevant: false,
     },
     Tuning {
         key: "vm.dirty_ratio",
@@ -70,6 +79,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(40),
         suggest: 20,
         unit: "%",
+        security_relevant: false,
     },
     Tuning {
         key: "vm.dirty_background_ratio",
@@ -78,6 +88,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(20),
         suggest: 5,
         unit: "%",
+        security_relevant: false,
     },
     Tuning {
         key: "fs.file-max",
@@ -86,6 +97,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: None,
         suggest: 2097152,
         unit: "",
+        security_relevant: false,
     },
     Tuning {
         key: "fs.nr_open",
@@ -94,6 +106,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: None,
         suggest: 1048576,
         unit: "",
+        security_relevant: false,
     },
     Tuning {
         key: "kernel.pid_max",
@@ -102,6 +115,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(4194304),
         suggest: 4194304,
         unit: "",
+        security_relevant: false,
     },
     Tuning {
         key: "net.core.somaxconn",
@@ -110,6 +124,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(8192),
         suggest: 4096,
         unit: "",
+        security_relevant: false,
     },
     Tuning {
         key: "net.ipv4.tcp_max_syn_backlog",
@@ -118,6 +133,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(8192),
         suggest: 4096,
         unit: "",
+        security_relevant: false,
     },
     Tuning {
         key: "net.ipv4.ip_local_port_range",
@@ -126,6 +142,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: None,
         suggest: 32768,
         unit: "",
+        security_relevant: false,
     }, // special: "32768 60999"
     Tuning {
         key: "kernel.printk",
@@ -134,6 +151,7 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(7),
         suggest: 4,
         unit: "",
+        security_relevant: false,
     }, // "4 4 1 7" → check first
     Tuning {
         key: "net.ipv4.tcp_fin_timeout",
@@ -142,6 +160,62 @@ pub static TUNINGS: &[Tuning] = &[
         max: Some(60),
         suggest: 30,
         unit: "s",
+        security_relevant: false,
+    },
+    // --- Security-relevant tunables ---
+    Tuning {
+        key: "kernel.nmi_watchdog",
+        desc: "NMI watchdog (0=disable for performance)",
+        min: Some(0),
+        max: Some(1),
+        suggest: 0,
+        unit: "",
+        security_relevant: false,
+    },
+    Tuning {
+        key: "kernel.sysrq",
+        desc: "SysRq key (0=disable, 1=enable all)",
+        min: Some(0),
+        max: Some(0),
+        suggest: 0,
+        unit: "",
+        security_relevant: true,
+    },
+    Tuning {
+        key: "net.ipv4.tcp_syncookies",
+        desc: "SYN flood protection via cookies",
+        min: Some(1),
+        max: Some(1),
+        suggest: 1,
+        unit: "",
+        security_relevant: true,
+    },
+    Tuning {
+        key: "net.ipv4.conf.all.rp_filter",
+        desc: "reverse path filtering (1=strict)",
+        min: Some(1),
+        max: Some(1),
+        suggest: 1,
+        unit: "",
+        security_relevant: true,
+    },
+    Tuning {
+        key: "net.ipv4.ip_forward",
+        desc: "IP packet forwarding (0=disable on non-routers)",
+        min: Some(0),
+        max: Some(0),
+        suggest: 0,
+        unit: "",
+        security_relevant: true,
+    },
+    Tuning {
+        key: "vm.max_map_count",
+        desc: "max virtual memory areas per process",
+        min: Some(65530),
+        max: None,
+        suggest: 262144,
+        unit: "",
+        security_relevant: false,
     },
 ];
 
@@ -199,10 +273,12 @@ pub fn evaluate(t: &'static Tuning, values: &BTreeMap<String, String>) -> Eval {
         };
     };
     let in_range = t.min.is_none_or(|lo| n >= lo) && t.max.is_none_or(|hi| n <= hi);
+    let verdict = if in_range { Verdict::Ok } else { Verdict::Tune };
+    tracing::debug!("evaluated key={} verdict={:?}", t.key, verdict);
     Eval {
         tuning: t,
         current: Some(raw.clone()),
-        verdict: if in_range { Verdict::Ok } else { Verdict::Tune },
+        verdict,
     }
 }
 
@@ -315,8 +391,14 @@ pub fn render_dropin(evals: &[Eval]) -> String {
             continue;
         }
         any = true;
+        let security_prefix = if e.tuning.security_relevant {
+            "[SECURITY] "
+        } else {
+            ""
+        };
         out.push_str(&format!(
-            "# {}: {} (current: {}, suggested: {}{})\n{} = {}\n",
+            "# {}{}: {} (current: {}, suggested: {}{})\n{} = {}\n",
+            security_prefix,
             e.tuning.key,
             e.tuning.desc,
             e.current.as_deref().unwrap_or("?"),
@@ -330,6 +412,25 @@ pub fn render_dropin(evals: &[Eval]) -> String {
         out.push_str("# all tunables within recommended range\n");
     }
     out
+}
+
+/// Format one evaluation line for human-readable output.
+pub fn format_eval_line(e: &Eval) -> String {
+    let security_tag = if e.tuning.security_relevant && e.verdict == Verdict::Tune {
+        "[SECURITY] "
+    } else {
+        ""
+    };
+    format!(
+        "{:>7} {}{:<38} current={:<22} suggest={}{}  {}",
+        e.verdict.label(),
+        security_tag,
+        e.tuning.key,
+        e.current.as_deref().unwrap_or("-"),
+        e.tuning.suggest,
+        e.tuning.unit,
+        e.tuning.desc
+    )
 }
 
 #[cfg(test)]
@@ -408,5 +509,77 @@ mod tests {
         let evals = evaluate_all(&v);
         let out = render_dropin(&evals);
         assert!(out.contains("vm.swappiness = 10"));
+    }
+
+    #[test]
+    fn security_relevant_flags() {
+        let tcp_sync = TUNINGS
+            .iter()
+            .find(|t| t.key == "net.ipv4.tcp_syncookies")
+            .unwrap();
+        assert!(tcp_sync.security_relevant);
+
+        let rp_filter = TUNINGS
+            .iter()
+            .find(|t| t.key == "net.ipv4.conf.all.rp_filter")
+            .unwrap();
+        assert!(rp_filter.security_relevant);
+
+        let ip_forward = TUNINGS
+            .iter()
+            .find(|t| t.key == "net.ipv4.ip_forward")
+            .unwrap();
+        assert!(ip_forward.security_relevant);
+
+        let sysrq = TUNINGS.iter().find(|t| t.key == "kernel.sysrq").unwrap();
+        assert!(sysrq.security_relevant);
+
+        // non-security tunables should be false
+        let swappiness = TUNINGS.iter().find(|t| t.key == "vm.swappiness").unwrap();
+        assert!(!swappiness.security_relevant);
+    }
+
+    #[test]
+    fn tunings_count() {
+        assert!(TUNINGS.len() >= 19);
+    }
+
+    #[test]
+    fn security_label_in_check_output() {
+        let mut v = BTreeMap::new();
+        // Set sysrq to 1 so it needs tuning (suggest 0, max 0)
+        v.insert("kernel.sysrq".into(), "1".into());
+        let evals = evaluate_all(&v);
+        let sysrq_eval = evals
+            .iter()
+            .find(|e| e.tuning.key == "kernel.sysrq")
+            .unwrap();
+        assert_eq!(sysrq_eval.verdict, Verdict::Tune);
+        let line = format_eval_line(sysrq_eval);
+        assert!(
+            line.contains("[SECURITY]"),
+            "expected [SECURITY] in: {}",
+            line
+        );
+    }
+
+    #[test]
+    fn json_output_valid() {
+        let mut v = BTreeMap::new();
+        v.insert("vm.swappiness".into(), "200".into());
+        let evals = evaluate_all(&v);
+        let json_str = crate::json::evals_to_json(&evals).unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&json_str).unwrap();
+        assert!(parsed.is_array());
+        let arr = parsed.as_array().unwrap();
+        assert!(!arr.is_empty());
+        // Find vm.swappiness entry
+        let sw = arr
+            .iter()
+            .find(|x| x["key"].as_str() == Some("vm.swappiness"))
+            .unwrap();
+        assert_eq!(sw["verdict"].as_str(), Some("tune"));
+        assert!(sw.get("security").is_some());
+        assert!(json_str.ends_with('\n'));
     }
 }

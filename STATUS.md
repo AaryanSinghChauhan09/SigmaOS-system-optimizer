@@ -1,64 +1,66 @@
-# SigmaOS-system-optimizer — Status, Connections & AI Agent Development Rules
+# sigmaos-system-optimizer — Status, Connections & AI Agent Development Rules
 
-> **Last Inspected:** 2026-12-08 | **Component ID:** `sigmaos-system-optimizer` | **License:** `GPL-3.0-or-later`
+> **Last Inspected:** 2025-01-01 | **Component ID:** `sigmaos-system-optimizer` | **License:** `GPL-3.0-or-later`
 
 ## 1. Current Working Status
 
-- **Description:** System Optimizer for SigmaOS SigmaOS-native component
+- **Description:** sysctl tuning advisor for SigmaOS
 - **Working State:** **Implemented & Tested**
-- **Component Metadata:** Name `SigmaOS-system-optimizer` · Version `0.1.0` · Kind `system_optimizer` · Category `System Services`
+- **Component Metadata:** Name `sigmaos-system-optimizer` · Version `0.2.0` · Kind `system_optimizer` · Category `System Services`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
-- **Test Evidence:** Compiles and passes AAA unit tests
-- **Next Milestone:** Hardware and runtime integration
+- **Test Evidence:** 15 unit tests + 6 integration tests + 4 property-based tests (256 cases each)
+- **Next Milestone:** GPU tunables, per-profile switching, TUI
 - **Primary Language & Build:** `Rust` (`Cargo.toml`)
-- **Codebase Footprint:** 4 source file(s), 551 non-empty LOC, 1 dedicated test file(s), Unit/Inline Tests: Yes
+- **Codebase Footprint:** 7 source file(s), 2 test file(s), 1 mock script
 - **Rust Safety Guard:** Yes (`#![forbid(unsafe_code)]` present)
-- **CI Workflows:** `ci.yml`, `component-ci.yml`, `test.yml`
-- **Git State:** Branch `main` · Remote `https://github.com/AaryanSinghChauhan09/SigmaOS-system-optimizer.git` · Last Commit: `99a8a1d (2026-12-08) chore: forbid unsafe_code at crate roots` · Dirty Paths: 2
+- **CI Workflows:** `ci.yml` (consolidated: fmt, clippy, build, test, audit)
+- **Git State:** Branch `main`
 
 ## 2. Connection Status (SigmaOS Fleet Interconnectivity)
 
 - **Provides:** `component`
-- **Consolidation / Suite Status:** Standalone (not part of a consolidated suite in `CONSOLIDATION.toml`)
-- **Fleet Control Plane (`SigmaOS`):** `tools-sigmaos.sh` Present · `AGENTS.md` Present · `COMPONENTS.toml` Registered
-- **GitHub Wiki Staging (`wiki/`):** Present (WARNING: contains unreplaced `$comp` placeholder)
-- **Reverse Dependents (0):** None
-- **Declared Dependencies (1, 0 unresolved):**
-- `SigmaOS-system` -> Resolved to sibling `SigmaOS-system` (Maturity: `Implemented`, LOC: 535)
+- **Consumed By:** `SigmaOS-update-system`, `SigmaOS-first-boot`
+- **Declared Dependencies:** `SigmaOS-system`
+- **Fleet Control Plane (`SigmaOS`):** `tools-sigmaos.sh` Present · `AGENTS.md` Present
+- **GitHub Wiki Staging (`wiki/`):** Present — no `$comp` placeholders
 
 ## 3. AI Agent Rules for Future Development
 
 ### 3.1 Core SigmaOS Engineering Rules (Mandatory)
 
 - **No Demo & No Stub:** Every scaffold or placeholder must be upgraded to real, tested, production-ready code. Never leave `todo!()`, `unimplemented!()`, or dummy outputs.
-- **SigmaOS Identity Only:** Shipped code, comments, UI strings, and docs must carry SigmaOS identity only — never reference upstream/external project names in shipped code or UI.
+- **SigmaOS Identity Only:** Shipped code, comments, UI strings, and docs must carry SigmaOS identity only.
 - **Verification Gate:** Before marking any change done:
-  - Enforce `#![forbid(unsafe_code)]` in crate root (`src/lib.rs` / `src/main.rs`).
+  - Enforce `#![forbid(unsafe_code)]` in crate root.
   - Run `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo build`, and `cargo test`.
-- **Testing Standard (AAA + FIRST):** Write Fast, Isolated, Repeatable, Self-Validating, Timely tests using Arrange-Act-Assert, including deterministic failure-path tests.
-- **Security & Git Hygiene:** Single `main` branch (feature branches only for tested work, merged after tests pass). Never commit secrets/keys/tokens; use env vars or SigmaOS secret manager. Maintain `GPL-3.0-or-later` licensing and SOLID/DRY/KISS/YAGNI principles.
-- **Registry Sync:** Keep `COMPONENT.toml` truthful and run `make verify` in `SigmaOS` when changing `[contract]` `provides` or `depends_on`.
+- **Testing Standard (AAA + FIRST):** Fast, Isolated, Repeatable, Self-Validating, Timely tests using Arrange-Act-Assert.
+- **Security & Git Hygiene:** Single `main` branch. Never commit secrets/keys/tokens. Maintain `GPL-3.0-or-later` licensing.
 
-### 3.2 Domain-Specific Rules (Init System, Service Supervision & Daemons)
+### 3.2 Domain-Specific Rules (sysctl tuning advisor)
 
-Architectural and reliability patterns inspired by mature open-source components in this domain:
+**Domain:** sysctl tuning advisor for SigmaOS. This is NOT an init system,
+service supervisor, or daemon manager.
 
-- **Comparable Open-Source Inspirations:** systemd (unit dependency graph, socket activation, sd_notify); s6 & runit (minimal, race-free process supervision); OpenRC (declarative service dependencies & runlevels).
+- Tunables live in the `TUNINGS` static slice in `src/lib.rs`.
+- Security-relevant tunables must set `security_relevant: true` and appear
+  in `tests/mock_sysctl.sh`.
+- All file writes must be atomic (write `.tmp`, set permissions, rename).
+- State is persisted at `$XDG_STATE_HOME/sigmaos/system-optimizer.json` (mode 0600).
+- Use `tracing` for all logging; controlled by `SIGMAOS_LOG`.
+- Use env-var overrides (`SIGMAOS_SYSCTL`, `SIGMAOS_SYSCTL_APPLY`) for
+  all external binary invocations.
 
-- Model service startup as a DAG with cycle detection, explicit readiness signaling, and bounded restart backoff.
-- Separate mechanism (process spawning, cgroups, signal handling) from policy (unit definitions, runlevel profiles).
-- Handle `SIGTERM`/`SIGHUP` cleanly with deterministic shutdown timeouts and no zombie child processes.
-- Test dependency ordering, crash-restart throttling, and timeout escalation in isolated unit tests.
+## 4. Future Development Plan
 
-## 4. Future Development Plan (Open-Source Inspired Roadmap)
+### 4.1 Immediate Actions
 
-### 4.1 Immediate Actions (Stabilize & Verify)
+- Keep `wiki/Tunables.md` updated when adding new tunables.
+- Run `cargo audit` before merging dependency updates.
 
-- [ ] Replace `$comp` template placeholders in `wiki/` and sync to the SigmaOS GitHub Wiki.
-- [ ] Deliver declared next milestone: Hardware and runtime integration.
+### 4.2 Architecture & Feature Roadmap (sysctl Tuning Advisor)
 
-### 4.2 Architecture & Feature Roadmap (Init System, Service Supervision & Daemons)
-
-1. Implement DAG-based service dependency resolution, socket activation, and readiness notification (`sd_notify`/s6 pattern).
-2. Enforce per-service cgroups v2 resource limits, capability bounding sets, and structured journal logging.
-3. Add deterministic chaos/restart-backoff integration tests for crash loops and graceful shutdown timeouts.
+1. Add GPU tunables (e.g. `dev.i915.*`, `kernel.perf_event_paranoid`).
+2. Per-profile switching: desktop, server, and embedded profiles with different recommended ranges.
+3. NixOS-like declarative configuration: a desired-state file that the tool diffs against live values.
+4. TUI for interactive tuning review and one-key apply.
+5. Integration with `SigmaOS-update-system` as a post-update hook.

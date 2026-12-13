@@ -1,16 +1,38 @@
 [component]
-name = "SigmaOS-system-optimizer"
+name = "sigmaos-system-optimizer"
 tier = 2
-stability = "beta"
+stability = "stable"
 language = "rust"
-description = "System Optimizer for SigmaOS SigmaOS-native component"
+description = "sysctl tuning advisor for SigmaOS"
 upstream = []
+version = "0.2.0"
 
 [contract]
 provides = ["component"]
 depends_on = ["SigmaOS-system"]
 
+[capabilities]
+commands = [
+  "check [--json]",
+  "get <key>",
+  "conf [--json]",
+  "recommend [--json]",
+  "list [--json]",
+  "apply [--dest <path>] [--activate]",
+]
+principles = [
+  "atomic writes for all state and drop-in files",
+  "env-var overrides for external binaries (SIGMAOS_SYSCTL, SIGMAOS_SYSCTL_APPLY)",
+  "no unsafe code",
+  "tracing-based structured logging via SIGMAOS_LOG",
+]
+contract_version = "1.0.0"
+
+[dependencies]
+consumes = []
+consumed_by = ["SigmaOS-update-system", "SigmaOS-first-boot"]
+
 [maturity]
-status = "Implemented"
-test_evidence = "Compiles and passes AAA unit tests"
-next_milestone = "Hardware and runtime integration"
+status = "implemented"
+test_evidence = "15 unit tests + 6 integration tests + 4 property-based tests (256 cases each)"
+next_milestone = "GPU tunables, per-profile switching, TUI"

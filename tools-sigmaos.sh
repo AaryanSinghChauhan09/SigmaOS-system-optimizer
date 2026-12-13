@@ -27,8 +27,13 @@ repo_of() {
 # Extract declared deps from manifest.
 deps_list() {
   [ -f "$manifest" ] || return 0
-  sed -n '/^\[dependencies\]/,/^\[/p' "$manifest" | sed -n 's/^[[:space:]]*\([A-Za-z0-9_.-]*\)[[:space:]]*=.*/\1/p'
   sed -n '/depends_on/,/]/p' "$manifest" | grep -o '"[^"]*"' | tr -d '"'
+}
+
+# Extract consumed_by peers from manifest.
+consumed_by_list() {
+  [ -f "$manifest" ] || return 0
+  sed -n '/consumed_by/,/]/p' "$manifest" | grep -o '"[^"]*"' | tr -d '"'
 }
 
 case "$cmd" in
@@ -41,7 +46,12 @@ case "$cmd" in
     ;;
   test)  have_cargo && cargo test --manifest-path "$here/Cargo.toml" 2>/dev/null || echo "no cargo targets" ;;
   build) have_cargo && cargo build --release --manifest-path "$here/Cargo.toml" 2>/dev/null || echo "no cargo targets" ;;
-  deps)  deps_list | sort -u ;;
+  deps)
+    echo "depends_on:"
+    deps_list | sort -u | sed 's/^/  /'
+    echo "consumed_by:"
+    consumed_by_list | sort -u | sed 's/^/  /'
+    ;;
   check)
     missing=0
     for dep in $(deps_list | sort -u); do
