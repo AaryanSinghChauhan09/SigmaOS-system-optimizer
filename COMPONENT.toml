@@ -30,7 +30,7 @@ contract_version = "1.0.0"
 
 [dependencies]
 consumes = []
-consumed_by = ["SigmaOS-update-system", "SigmaOS-first-boot"]
+consumed_by = ["SigmaOS-update-system", "SigmaOS-first-boot", "SigmaOS-ISO"]
 
 [maturity]
 status = "implemented"
