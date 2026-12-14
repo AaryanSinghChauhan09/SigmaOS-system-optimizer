@@ -3,6 +3,14 @@
 
 use sigmaos_system_optimizer as lib;
 use std::collections::BTreeMap;
+use std::sync::{Mutex, OnceLock};
+
+/// All tests that mutate process-global env vars must hold this lock for the
+/// full set → act → remove sequence to prevent races on parallel test threads.
+fn env_lock() -> &'static Mutex<()> {
+    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+    LOCK.get_or_init(|| Mutex::new(()))
+}
 
 #[test]
 fn crate_links_and_runs() {
@@ -58,7 +66,6 @@ fn apply_to_temp_path() {
 }
 
 /// 10.2 — after apply, state::load() returns non-None last_apply; state file is mode 0600.
-/// Note: runs with `-- --test-threads=1` or uses a unique state dir to avoid parallel env-var races.
 #[test]
 fn apply_saves_state() {
     let unique = format!("sigmaos-int-state-{}-{}", std::process::id(), {
@@ -74,7 +81,8 @@ fn apply_saves_state() {
     let state_dir = dir.join("state");
     std::fs::create_dir_all(&state_dir).unwrap();
 
-    // Override state dir for the duration of the test
+    // Serialise: XDG_STATE_HOME is process-global.
+    let _guard = env_lock().lock().unwrap();
     std::env::set_var("XDG_STATE_HOME", state_dir.to_str().unwrap());
 
     let mut values: BTreeMap<String, String> = BTreeMap::new();
@@ -86,14 +94,17 @@ fn apply_saves_state() {
     };
     lib::apply::apply(&config, &evals).expect("apply should succeed");
 
-    // Load state while XDG_STATE_HOME still points at our test dir
+    // Load state while XDG_STATE_HOME still points at our test dir.
     let state = lib::state::load();
+    let state_file = lib::state::state_path();
+
+    std::env::remove_var("XDG_STATE_HOME");
+    drop(_guard);
+
     assert!(
         state.last_apply.is_some(),
         "last_apply should be set after apply"
     );
-
-    let state_file = lib::state::state_path();
     assert!(
         state_file.exists(),
         "state file should exist at {}",
@@ -111,7 +122,6 @@ fn apply_saves_state() {
         );
     }
 
-    std::env::remove_var("XDG_STATE_HOME");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -193,9 +203,11 @@ fn json_round_trip() {
 #[test]
 fn mock_sysctl_live_values() {
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/mock_sysctl.sh");
+    let _guard = env_lock().lock().unwrap();
     std::env::set_var("SIGMAOS_SYSCTL", script);
     let values = lib::live_values(&[]);
     std::env::remove_var("SIGMAOS_SYSCTL");
+    drop(_guard);
 
     assert!(
         values.contains_key("vm.swappiness"),
