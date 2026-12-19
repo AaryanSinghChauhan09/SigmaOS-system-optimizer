@@ -1,6 +1,6 @@
 ---
 name: sigmaos-system-optimizer-maintenance
-description: Maintain SigmaOS-system-optimizer (system): sysctl tuning advisor for SigmaOS
+description: "Maintain SigmaOS-system-optimizer (system): sysctl tuning advisor for SigmaOS"
 ---
 
 # SigmaOS-system-optimizer Maintenance & Parity Skill
