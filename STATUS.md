@@ -64,3 +64,16 @@ service supervisor, or daemon manager.
 3. NixOS-like declarative configuration: a desired-state file that the tool diffs against live values.
 4. TUI for interactive tuning review and one-key apply.
 5. Integration with `SigmaOS-update-system` as a post-update hook.
+
+<!-- sigmaos-whats-next:begin -->
+
+## What's next
+
+- **Declared maturity:** `implemented`
+- **Next milestone:** GPU tunables, per-profile switching, TUI
+- **Test evidence:** 15 unit tests + 6 integration tests + 4 property-based tests (256 cases each)
+- Declared next milestone: GPU tunables, per-profile switching, TUI
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
+<!-- sigmaos-whats-next:end -->
