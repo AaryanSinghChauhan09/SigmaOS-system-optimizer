@@ -4,7 +4,7 @@ sysctl tuning advisor for SigmaOS
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-system-optimizer`
 - **Depends on:** SigmaOS-system
 - **Maturity:** implemented
 - **Language:** rust
