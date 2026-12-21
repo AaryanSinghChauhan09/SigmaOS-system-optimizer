@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-system-optimizer
 - **Description:** sysctl tuning advisor for SigmaOS
-- **Implementation:** Rust crate — 5 source file(s), ~1270 LOC
+- **Implementation:** Rust — 7 source file(s), ~1587 LOC + 2 shell script(s), ~151 LOC
 - **Language:** rust · **Maturity:** implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs(wiki): remove stray .bak migration artifacts (2026-12-20)
+- **Last commit:** docs(skill): fill maintenance status fields from STATUS.md (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
