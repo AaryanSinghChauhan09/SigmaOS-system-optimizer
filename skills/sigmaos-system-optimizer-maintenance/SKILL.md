@@ -19,18 +19,18 @@ Use this skill whenever modifying `SigmaOS-system-optimizer` code, tests, manife
 | **Category** | Utilities |
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
-| **Tier** | Not recorded |
+| **Tier** | Tier 2 |
 | **Provides** | "component" |
 | **Depends on** | "SigmaOS-system" |
 
 ## 2. Current Status
 
-- **Working State:** Not recorded
-- **Maturity:** Not recorded
-- **Test Evidence:** Not recorded
-- **Next Milestone:** Not recorded
-- **CI Workflows:** Not recorded
-- **Git State:** Not recorded
+- **Working State:** Implemented — see STATUS.md
+- **Maturity:** Implemented
+- **Test Evidence:** 15 unit tests + 6 integration tests + 4 property-based tests (256 cases each)
+- **Next Milestone:** GPU tunables, per-profile switching, TUI
+- **CI Workflows:** ci.yml (consolidated: fmt, clippy, build, test, audit)
+- **Git State:** `main` @ ef9af88; clean, pushed
 
 ## 3. Rules & Guidelines
 
