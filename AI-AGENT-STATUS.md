@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-system-optimizer
 - **Description:** sysctl tuning advisor for SigmaOS
-- **Implementation:** Rust — 7 source file(s), ~1587 LOC + 2 shell script(s), ~151 LOC
+- **Implementation:** Rust — 7 source file(s), ~1587 LOC + 2 shell script(s), ~152 LOC
 - **Language:** rust · **Maturity:** implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs: fix See Also links to match link targets and add descriptions (2026-12-22)
+- **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
 - **Working tree:** clean
 
 ## Connection status
