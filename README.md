@@ -83,5 +83,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the wiki [Development](wiki/Developme
 ## See Also
 
 - [SigmaOS-system](https://github.com/AaryanSinghChauhan09/SigmaOS-system) — base system orchestration and resource management
-- [SigmaOS-update-system](https://github.com/AaryanSinghChauhan09/SigmaOS-update-system) — system update orchestration (consumes this component)
+- [SigmaOS-update-system](https://github.com/AaryanSinghChauhan09/SigmaOS-update-system) — system update orchestration (consumes this component) — SigmaOS rolling release update system — channel/pocket-based update manager
 - [SigmaOS-mirror](https://github.com/AaryanSinghChauhan09/SigmaOS-mirror) — package mirror management
