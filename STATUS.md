@@ -18,7 +18,7 @@
 
 ## 2. Connection Status (SigmaOS Fleet Interconnectivity)
 
-- **Provides:** `sigmaos-system-optimizer`
+- **Provides:** sigmaos-system-optimizer
 - **Consumed By:** `SigmaOS-update-system`, `SigmaOS-first-boot`
 - **Declared Dependencies:** `SigmaOS-system`
 - **Fleet Control Plane (`SigmaOS`):** `tools-sigmaos.sh` Present · `AGENTS.md` Present
