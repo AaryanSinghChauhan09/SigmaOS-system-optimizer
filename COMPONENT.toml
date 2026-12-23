@@ -1,5 +1,5 @@
 [component]
-name = "sigmaos-system-optimizer"
+name = "SigmaOS-system-optimizer"
 tier = 2
 stability = "stable"
 language = "rust"
