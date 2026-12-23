@@ -69,7 +69,7 @@ service supervisor, or daemon manager.
 
 ## What's next
 
-- **Declared maturity:** `implemented`
+- **Declared maturity:** `Implemented`
 - **Next milestone:** GPU tunables, per-profile switching, TUI
 - **Test evidence:** 15 unit tests + 6 integration tests + 4 property-based tests (256 cases each)
 - Declared next milestone: GPU tunables, per-profile switching, TUI

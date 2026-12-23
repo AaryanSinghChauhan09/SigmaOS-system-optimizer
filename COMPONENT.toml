@@ -33,6 +33,6 @@ consumes = []
 consumed_by = ["SigmaOS-update-system", "SigmaOS-first-boot", "SigmaOS-ISO"]
 
 [maturity]
-status = "implemented"
+status = "Implemented"
 test_evidence = "15 unit tests + 6 integration tests + 4 property-based tests (256 cases each)"
 next_milestone = "GPU tunables, per-profile switching, TUI"

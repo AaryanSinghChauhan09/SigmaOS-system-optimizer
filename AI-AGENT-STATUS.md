@@ -9,10 +9,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Component:** SigmaOS-system-optimizer
 - **Description:** sysctl tuning advisor for SigmaOS
 - **Implementation:** Rust — 7 source file(s), ~1587 LOC + 2 shell script(s), ~152 LOC
-- **Language:** rust · **Maturity:** implemented
+- **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
 - **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
-- **Working tree:** clean
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
@@ -25,7 +25,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 ## What's next
 
-- **Declared maturity:** `implemented`
+- **Declared maturity:** `Implemented`
 - **Next milestone:** GPU tunables, per-profile switching, TUI
 - **Test evidence:** 15 unit tests + 6 integration tests + 4 property-based tests (256 cases each)
 - Declared next milestone: GPU tunables, per-profile switching, TUI
