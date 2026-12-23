@@ -80,6 +80,12 @@ SIGMAOS_SYSCTL=tests/mock_sysctl.sh cargo test
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the wiki [Development](wiki/Development.md) page.
 
+## What's next
+
+- Declared next milestone: GPU tunables, per-profile switching, TUI
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS-system](https://github.com/AaryanSinghChauhan09/SigmaOS-system) — base system orchestration and resource management
