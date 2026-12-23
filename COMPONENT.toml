@@ -4,6 +4,7 @@ tier = 2
 stability = "stable"
 language = "rust"
 description = "sysctl tuning advisor for SigmaOS"
+license = "GPL-3.0-or-later"
 upstream = []
 version = "0.2.0"
 
